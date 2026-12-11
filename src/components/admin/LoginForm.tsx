@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 export default function LoginForm() {
   const router = useRouter();
   const [password, setPassword] = useState("");
+  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -17,7 +18,7 @@ export default function LoginForm() {
     const res = await fetch("/api/admin/login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
+      body: JSON.stringify({ password, code }),
     });
 
     setLoading(false);
@@ -25,6 +26,7 @@ export default function LoginForm() {
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       setError(data.error ?? "登入失敗");
+      setCode("");
       return;
     }
 
@@ -44,7 +46,19 @@ export default function LoginForm() {
           onChange={(e) => setPassword(e.target.value)}
           placeholder="密碼"
           autoFocus
+          autoComplete="current-password"
           className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 mb-4 outline-none focus:border-sky-500"
+        />
+        <input
+          type="text"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]{6}"
+          maxLength={6}
+          value={code}
+          onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))}
+          placeholder="6 位數驗證碼"
+          className="w-full bg-slate-800 border border-slate-700 rounded-lg px-4 py-2.5 mb-4 outline-none focus:border-sky-500 tracking-widest"
         />
         {error && <p className="text-red-400 text-sm mb-4">{error}</p>}
         <button
