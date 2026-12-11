@@ -13,7 +13,11 @@ function matchesPrefix(pathname: string, prefix: string) {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const adminPath = process.env.ADMIN_PATH?.replace(/^\/+|\/+$/g, "");
+  // 容忍在 Vercel 介面貼上時多出的空白、換行、引號或前後斜線
+  const adminPath = process.env.ADMIN_PATH?.trim()
+    .replace(/^["']|["']$/g, "")
+    .trim()
+    .replace(/^\/+|\/+$/g, "");
 
   if (matchesPrefix(pathname, INTERNAL_ADMIN)) {
     return NextResponse.rewrite(new URL(NOT_FOUND, request.url));
