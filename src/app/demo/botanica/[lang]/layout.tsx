@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
-import { Noto_Serif_TC, Noto_Sans_TC, Playfair_Display } from 'next/font/google';
+import { Noto_Serif_TC, Noto_Sans_TC } from 'next/font/google';
+import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import { locales, isLang, getDict } from '../_i18n';
 import ThemeProvider from '../_components/ThemeProvider';
@@ -23,9 +24,11 @@ const sansTC = Noto_Sans_TC({
   variable: '--font-sans-tc',
   display: 'swap',
 });
-const playfair = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['500', '600'],
+// Playfair Display 改為本機字型：Vercel 建置時 Google 有時回傳 /l/font?…&skey= 格式網址，
+// Next 16.1 的 Turbopack 無法解析而導致建置失敗（OFL 授權，latin 子集可變字型）
+const playfair = localFont({
+  src: '../_fonts/PlayfairDisplay-latin.woff2',
+  weight: '500 600',
   variable: '--font-playfair',
   display: 'swap',
 });
